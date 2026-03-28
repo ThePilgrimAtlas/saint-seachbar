@@ -1,0 +1,51 @@
+document.addEventListener("DOMContentLoaded", () => {
+  const button = document.getElementById("saintSearchButton");
+  const input = document.getElementById("saintInput");
+  const notFound = document.getElementById("saintNotFound");
+  const searching = document.getElementById("searchingAnimation");
+
+  button.addEventListener("click", () => {
+    const query = input.value.trim().toLowerCase();
+    if (!query) return;
+
+    // Reset messages
+    notFound.style.display = "none";
+    searching.style.display = "block";
+
+    // Delay to show animation
+    setTimeout(() => {
+      searching.style.display = "none";
+
+      // Search the entire page for the exact text
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      let matchNode = null;
+
+      while (walker.nextNode()) {
+        const text = walker.currentNode.nodeValue.trim().toLowerCase();
+        if (text.includes(query)) {
+          matchNode = walker.currentNode;
+          break;
+        }
+      }
+
+      if (matchNode) {
+        const element = matchNode.parentElement;
+
+        // Scroll to the matched element
+        element.scrollIntoView({ behavior: "smooth", block: "start" });
+
+        // Highlight the element
+        element.style.transition = "background 0.5s";
+        element.style.background = "#fff3cd";
+
+        setTimeout(() => {
+          element.style.background = "";
+        }, 1500);
+
+      } else {
+        notFound.style.display = "block";
+      }
+
+    }, 400); // small delay for animation
+  });
+});
